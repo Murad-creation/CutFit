@@ -12,6 +12,8 @@ Offline single-file HTML tool: open a PDF or any image (drag & drop, file picker
 
 Author & Rights holder: Amzad Hossain. Developed by Islander Technologies. Contact: islandertechnologies@gmail.com
 
+- v1.2.1: Hind Siliguri font embedded (SIL OFL 1.1, see OFL-HindSiliguri.txt), monochrome lock icon.
+
 ## Integrity
-SHA-256 of CutFit.html: `4709468cdcc4c4f377c0f11d3afd0128b743589b0c69792bb76a3c808e92be12`
+SHA-256 of CutFit.html: `22c87c3d833034fb4e03ef6e3c7c46b57129c8f0fdb097e79321ff51bf5e253c`
 You can verify it with `certutil -hashfile CutFit.html SHA256` (Windows) and scan the file yourself with VirusTotal or any antivirus.
