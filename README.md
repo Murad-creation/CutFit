@@ -1,5 +1,7 @@
 # CutFit
 
+<img src="icon/cutfit-512.png" width="96" alt="CutFit icon">
+
 Offline single-file HTML tool: open a PDF or any image (drag & drop, file picker, Ctrl+V), drag a rectangle with the mouse, and the selected area is saved as JPG (or PNG/WEBP).
 
 - Just double-click `CutFit.html` — no install, no internet (pdf.js is embedded).
@@ -14,6 +16,8 @@ Author & Rights holder: Amzad Hossain. Developed by Islander Technologies. Conta
 
 - v1.2.1: Hind Siliguri font embedded (SIL OFL 1.1, see OFL-HindSiliguri.txt), monochrome lock icon.
 
+- v1.3: app icon (browser tab favicon + header logo). `icon/cutfit.ico` can be used for a desktop shortcut.
+
 ## Integrity
-SHA-256 of CutFit.html: `22c87c3d833034fb4e03ef6e3c7c46b57129c8f0fdb097e79321ff51bf5e253c`
+SHA-256 of CutFit.html: `871ba798d1eb9bf04050340a34d123c6ff4927cca41719386711adfa45d4103d`
 You can verify it with `certutil -hashfile CutFit.html SHA256` (Windows) and scan the file yourself with VirusTotal or any antivirus.
