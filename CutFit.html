@@ -31,8 +31,11 @@ header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(-
 .chip{font-size:12px;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chip.next{color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
 .chip.next b{color:var(--accent)}
-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 340px;gap:10px;padding:10px}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr 380px}}
+main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 10px var(--rw,340px);gap:0;padding:10px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr 380px;gap:10px}#divider{display:none}}
+#divider{cursor:col-resize;position:relative;touch-action:none}
+#divider::after{content:"";position:absolute;left:3px;right:3px;top:0;bottom:0;border-radius:4px;background:var(--accent);opacity:0;transition:opacity .15s}
+#divider:hover::after,#divider.on::after{opacity:.8}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
 #right{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
 #right .grow{flex:1}
@@ -50,14 +53,14 @@ main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 340px;gap:10px;p
 #overlay{position:fixed;inset:0;background:rgba(15,139,141,.25);border:4px dashed var(--accent);display:none;align-items:center;justify-content:center;font-size:26px;font-weight:700;z-index:50;pointer-events:none}
 #busy{position:absolute;top:10px;right:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;display:none;z-index:5}
 .card h3{margin:0;padding:8px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--bandtext);background:var(--band);border-bottom:1px solid var(--line)}
-#pvwrap{height:220px;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--pvbg);border-bottom:1px solid var(--line);position:relative}
+#pvwrap{height:clamp(200px,calc(var(--rw,340px)*.65),55vh);display:flex;align-items:center;justify-content:center;padding:10px;background:var(--pvbg);border-bottom:1px solid var(--line);position:relative}
 #pv{max-width:100%;max-height:100%;display:none;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.35)}
 #pvempty{color:var(--muted);text-align:center;font-size:13px}
 .pvbar{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap;background:var(--panel2)}
 .pvbar .info{flex:1;color:var(--muted);font-size:12px}
 #list{flex:1;overflow:auto;min-height:0}
 .item{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
-.item img{width:54px;height:42px;object-fit:contain;background:var(--pvbg);border:1px solid var(--line);border-radius:4px;flex:none}
+.item img{width:clamp(54px,calc(var(--rw,340px)*.17),150px);aspect-ratio:9/7;height:auto;object-fit:contain;background:var(--pvbg);border:1px solid var(--line);border-radius:4px;flex:none}
 .item .nm{flex:1;min-width:0}
 .item .nm div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
 .item .nm div:last-child{font-size:11px;color:var(--muted)}
@@ -77,6 +80,14 @@ dialog h2{margin:0;padding:14px 18px;font-size:16px;border-bottom:1px solid var(
 .row select,.row input[type=text],.row input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:170px}
 .row input[type=range]{width:130px}
 .dfoot{padding:12px 18px;text-align:right;border-top:1px solid var(--line);background:var(--panel2)}
+#lockDlg::backdrop{background:#0e1318}
+.err{color:var(--danger,#c0392b);font-size:12px;min-height:16px;padding:0 18px}
+.about{padding:4px 18px 12px;font-size:12px;color:var(--muted)}
+.about p{margin:6px 0}
+.about a{color:var(--accent)}
+details summary{cursor:pointer;padding:10px 0;font-weight:600}
+.pwf{padding:10px 18px;display:flex;flex-direction:column;gap:8px}
+.pwf input{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:7px 10px;width:100%}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
 </style>
 </head>
@@ -87,9 +98,11 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
   <button id="bDir" data-i18n="folder" data-i18n-title="folderT"></button>
   <span class="chip" id="dirChip"></span>
   <button id="bNew" data-i18n="newG" data-i18n-title="newGT"></button>
+  <button id="bGpdf" data-i18n="gpdf" data-i18n-title="gpdfT" style="display:none"></button>
   <span class="chip next" id="nextChip"></span>
   <span class="sp"></span>
   <span class="chip" id="fileChip"></span>
+  <button id="bLock" class="icon" data-i18n-title="lockT" style="display:none">🔒</button>
   <button id="bLang" class="icon" data-i18n-title="langT">🌐</button>
   <button id="bTheme" class="icon" data-i18n-title="themeT">🌓</button>
   <button id="bSet" data-i18n="settings"></button>
@@ -121,6 +134,8 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
     </div>
   </section>
 
+  <div id="divider" data-i18n-title="divT"></div>
+
   <aside id="right">
     <section class="card">
       <h3 data-i18n="pvTitle"></h3>
@@ -139,7 +154,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 
 <footer>
   <span data-i18n="keys"></span>
-  <span>Developed by Islander Technologies · <a href="mailto:islandertechnologies@gmail.com">islandertechnologies@gmail.com</a></span>
+  <span data-i18n="foot"></span>
 </footer>
 
 <div id="overlay" data-i18n="dropFile"></div>
@@ -150,10 +165,13 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
   <div class="rows">
     <div class="row"><div data-i18n="sLang"></div>
       <select id="sLang"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+    <div class="row"><div data-i18n="sImg"></div><input type="checkbox" id="sImg"></div>
     <div class="row"><div data-i18n="sFmt"></div>
       <select id="sFmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></div>
     <div class="row"><div data-i18n="sQ"></div>
       <div><input type="range" id="sQ" min="10" max="100" step="1"> <b id="sQv"></b>%</div></div>
+    <div class="row"><div data-i18n="sPdfEach"></div><input type="checkbox" id="sPdfEach"></div>
+    <div class="row"><div data-i18n="sPdfGrp"></div><input type="checkbox" id="sPdfGrp"></div>
     <div class="row"><div data-i18n="sAuto"></div><input type="checkbox" id="sAuto"></div>
     <div class="row"><div data-i18n="sDpi"></div>
       <input type="number" id="sDpi" min="72" max="600" step="10"></div>
@@ -163,8 +181,29 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
     <div class="row"><div data-i18n="sTheme"></div>
       <select id="sTheme"><option value="auto" data-i18n="thAuto"></option><option value="light" data-i18n="thLight"></option><option value="dark" data-i18n="thDark"></option></select></div>
     <div class="row"><div><span data-i18n="sDir"></span><small id="sDirNote"></small></div><button id="sDirBtn" data-i18n="sDirBtn"></button></div>
+    <div class="row"><div><span data-i18n="sPw"></span><small id="pwNote"></small></div>
+      <div><button id="pwSet" data-i18n="pwSet"></button><button id="pwChg" data-i18n="pwChange"></button> <button id="pwOffB" data-i18n="pwTurnOff"></button></div></div>
+    <details><summary data-i18n="about"></summary><div class="about" data-i18n="aboutBody"></div></details>
   </div>
   <div class="dfoot"><button class="primary" id="sClose" data-i18n="ok"></button></div>
+</dialog>
+
+<dialog id="pwDlg">
+  <h2 id="pwTitle"></h2>
+  <div class="pwf">
+    <input type="password" id="pwOld" autocomplete="off" data-i18n-ph="pwOld">
+    <input type="password" id="pwNew" autocomplete="off" data-i18n-ph="pwNew">
+    <input type="password" id="pwConf" autocomplete="off" data-i18n-ph="pwConf">
+  </div>
+  <div class="err" id="pwErr"></div>
+  <div class="dfoot"><button id="pwCancel" data-i18n="cancel"></button> <button class="primary" id="pwOk" data-i18n="ok"></button></div>
+</dialog>
+
+<dialog id="lockDlg">
+  <h2 data-i18n="lockTitle"></h2>
+  <div class="pwf"><input type="password" id="lkIn" autocomplete="off" data-i18n-ph="lockHint"></div>
+  <div class="err" id="lkErr"></div>
+  <div class="dfoot"><button class="primary" id="lkOk" data-i18n="unlock"></button></div>
 </dialog>
 
 <!-- Embedded pdf.js (Mozilla, Apache-2.0), base64 -->
@@ -175,7 +214,7 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const DEF={fmt:"jpg",q:92,auto:true,dpi:200,white:true,prefix:"",theme:"auto",lang:"bn"};
+const DEF={fmt:"jpg",q:92,auto:true,dpi:200,white:true,prefix:"",theme:"auto",lang:"bn",saveImg:true,pdfEach:false,pdfGroup:false,rw:340};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem("cutfit.settings")||"{}"))}catch(e){}
 if(S.lang!=="en"&&S.lang!=="bn")S.lang="bn";
@@ -208,7 +247,18 @@ bn:{
  eBlob:"ছবি তৈরি হয়নি (সাইজ অনেক বড় হতে পারে)",ePerm:"ফোল্ডারের অনুমতি পাওয়া যায়নি",eFolderDl:"ফোল্ডারে সেভ হয়নি, ডাউনলোড হচ্ছে: ",eSave:"সেভ ব্যর্থ: ",
  tSaved:"সেভ হয়েছে: ",tDir:"সেভ ফোল্ডার: ",eNoDir:"এই ব্রাউজারে ফোল্ডার বাছাই চলে না (Chrome/Edge লাগবে)। ক্রপ ডাউনলোড ফোল্ডারে যাবে।",eDirPick:"ফোল্ডার বাছা যায়নি: ",
  tEmptyG:"এই গ্রুপে এখনো কিছু সেভ হয়নি",tNewG:"নতুন গ্রুপ শুরু: ",
- where_dl:"ডাউনলোড",where_dir:"ফোল্ডার: ",dlAgain:"আবার ডাউনলোড",rmT:"তালিকা থেকে সরান (ফাইল মুছবে না)"
+ where_dl:"ডাউনলোড",where_dir:"ফোল্ডার: ",dlAgain:"আবার ডাউনলোড",rmT:"তালিকা থেকে সরান (ফাইল মুছবে না)",
+ divT:"টেনে প্যানেলের মাপ বদলান (ডাবল ক্লিকে আগের মাপ)",lockT:"লক করুন",gpdf:"📄 গ্রুপ PDF",gpdfT:"এই গ্রুপের সব ক্রপ একটা PDF হিসেবে সেভ",
+ foot:"Author: Amzad Hossain",cancel:"বাতিল",
+ sImg:"ছবি ফাইল সেভ করুন",sPdfEach:"প্রতি ক্রপে আলাদা PDF",sPdfGrp:"গ্রুপ PDF <small>এক গ্রুপের সব ক্রপ একটা বহু-পেজ PDF</small>",
+ sPw:"পাসওয়ার্ড",pwOffNote:"বন্ধ আছে",pwOnNote:"চালু আছে",pwSet:"সেট করুন",pwChange:"পরিবর্তন",pwTurnOff:"বন্ধ করুন",
+ pwTSet:"পাসওয়ার্ড সেট করুন",pwTChange:"পাসওয়ার্ড পরিবর্তন",pwTOff:"পাসওয়ার্ড বন্ধ করুন",
+ pwOld:"বর্তমান পাসওয়ার্ড",pwNew:"নতুন পাসওয়ার্ড",pwConf:"আবার লিখুন",pwMis:"দুটো পাসওয়ার্ড মেলেনি",pwShort:"কমপক্ষে ৪ অক্ষর দিন",pwWrong:"পাসওয়ার্ড ভুল",
+ pwDoneSet:"পাসওয়ার্ড সেট হয়েছে",pwDoneChg:"পাসওয়ার্ড বদলানো হয়েছে",pwDoneOff:"পাসওয়ার্ড বন্ধ করা হয়েছে",pwNoSup:"এই ব্রাউজারে পাসওয়ার্ড সুবিধা চলবে না",pwNoStore:"পাসওয়ার্ড সেভ করা যায়নি (ব্রাউজার স্টোরেজ বন্ধ)",
+ lockTitle:"🔒 CutFit লক করা আছে",lockHint:"পাসওয়ার্ড দিন",unlock:"খুলুন",
+ tGpdf:"গ্রুপ PDF সেভ হয়েছে: ",eGpdf:"গ্রুপ PDF হয়নি: ",tGNone:"এই গ্রুপে এখনো কোনো ক্রপ নেই",
+ about:"ℹ️ About / ডেভেলপার",
+ aboutBody:"<p><b>Author &amp; Rights holder:</b> Amzad Hossain</p><p><b>Developed by:</b> Islander Technologies</p><p><b>Contact:</b> <a href=\"mailto:islandertechnologies@gmail.com\">islandertechnologies@gmail.com</a></p><p><b>দাবিত্যাগ ও নিরাপত্তা</b></p><p>• CutFit কর্মদক্ষতা বাড়ানোর জন্য বানানো একটি স্বাধীন টুল। কোনো ব্যাংক বা প্রতিষ্ঠানের সাথে এর কোনো সম্পর্ক, অনুমোদন বা সংযোগ নেই। কোনো বাধ্যবাধকতা থাকলে islandertechnologies@gmail.com-এ যোগাযোগ করুন।</p><p>• এটি একটাই ফাইলে চলা অফলাইন অ্যাপ, ইন্সটল বা বিশেষ পারমিশন লাগে না। অ্যাপের কোড কোনো নেটওয়ার্ক রিকোয়েস্ট করে না, কোনো ফাইল বা ডেটা কম্পিউটারের বাইরে যায় না।</p><p>• নিরাপত্তা যাচাইয়ের জন্য ফাইলটি VirusTotal বা যেকোনো অ্যান্টিভাইরাসে নিজে স্ক্যান করে নিতে পারেন।</p><p>• পাসওয়ার্ড শুধু একটি সাধারণ তালা, শক্ত নিরাপত্তা নয়। এটি এই কম্পিউটারের ব্রাউজারে জমা থাকে; ব্রাউজারের ডেটা মুছলে মুছে যায়, ভুলে গেলে ফেরত পাওয়ার উপায় নেই।</p><p>• PDF রেন্ডারিং: pdf.js © Mozilla Foundation (Apache License 2.0)।</p><p>• সফটওয়্যারটি \"যেমন আছে\" ভিত্তিতে দেওয়া; ব্যবহারের দায় ব্যবহারকারীর।</p>"
 },
 en:{
  open:"📂 Open file",folder:"📁 Save folder",folderT:"Cropped images are saved into this folder",
@@ -235,7 +285,18 @@ en:{
  eBlob:"Could not create image (size may be too large)",ePerm:"Folder permission was not granted",eFolderDl:"Could not save to folder, downloading instead: ",eSave:"Save failed: ",
  tSaved:"Saved: ",tDir:"Save folder: ",eNoDir:"Folder selection is not supported in this browser (use Chrome/Edge). Crops go to Downloads.",eDirPick:"Could not choose folder: ",
  tEmptyG:"Nothing saved in this group yet",tNewG:"New group started: ",
- where_dl:"Download",where_dir:"Folder: ",dlAgain:"Download again",rmT:"Remove from list (file is not deleted)"
+ where_dl:"Download",where_dir:"Folder: ",dlAgain:"Download again",rmT:"Remove from list (file is not deleted)",
+ divT:"Drag to resize the panel (double-click to reset)",lockT:"Lock",gpdf:"📄 Group PDF",gpdfT:"Save all crops of this group as one PDF",
+ foot:"Author: Amzad Hossain",cancel:"Cancel",
+ sImg:"Save image file",sPdfEach:"Separate PDF for each crop",sPdfGrp:"Group PDF <small>all crops of a group in one multi-page PDF</small>",
+ sPw:"Password",pwOffNote:"Off",pwOnNote:"On",pwSet:"Set",pwChange:"Change",pwTurnOff:"Turn off",
+ pwTSet:"Set password",pwTChange:"Change password",pwTOff:"Turn off password",
+ pwOld:"Current password",pwNew:"New password",pwConf:"Repeat password",pwMis:"Passwords do not match",pwShort:"Use at least 4 characters",pwWrong:"Wrong password",
+ pwDoneSet:"Password set",pwDoneChg:"Password changed",pwDoneOff:"Password turned off",pwNoSup:"Password feature is not supported in this browser",pwNoStore:"Could not store the password (browser storage is blocked)",
+ lockTitle:"🔒 CutFit is locked",lockHint:"Enter password",unlock:"Unlock",
+ tGpdf:"Group PDF saved: ",eGpdf:"Group PDF failed: ",tGNone:"No crops in this group yet",
+ about:"ℹ️ About / Developer",
+ aboutBody:"<p><b>Author &amp; Rights holder:</b> Amzad Hossain</p><p><b>Developed by:</b> Islander Technologies</p><p><b>Contact:</b> <a href=\"mailto:islandertechnologies@gmail.com\">islandertechnologies@gmail.com</a></p><p><b>Disclaimer &amp; security</b></p><p>• CutFit is an independent productivity tool made to improve work efficiency. It has no relationship, affiliation or endorsement with any bank or organization. If there is any obligation or concern, please contact islandertechnologies@gmail.com.</p><p>• It is an offline single-file app; no installation or special permission is needed. The app's own code makes no network requests, and no file or data leaves your computer.</p><p>• To verify safety, you can scan the file yourself with VirusTotal or any antivirus.</p><p>• The password is only a simple lock, not strong security. It is stored in this computer's browser; clearing browser data removes it, and a forgotten password cannot be recovered.</p><p>• PDF rendering: pdf.js © Mozilla Foundation (Apache License 2.0).</p><p>• The software is provided \"as is\"; use is at the user's own responsibility.</p>"
 }};
 function t(k){return (T[S.lang]&&T[S.lang][k])||T.bn[k]||k}
 function applyLang(){
@@ -243,8 +304,9 @@ function applyLang(){
   document.title="CutFit - "+(S.lang==="en"?"Crop Tool":"ক্রপ টুল");
   document.querySelectorAll("[data-i18n]").forEach(e=>{e.innerHTML=t(e.getAttribute("data-i18n"))});
   document.querySelectorAll("[data-i18n-title]").forEach(e=>{e.title=t(e.getAttribute("data-i18n-title"))});
+  document.querySelectorAll("[data-i18n-ph]").forEach(e=>{e.placeholder=t(e.getAttribute("data-i18n-ph"))});
   $("sLang").value=S.lang;
-  if(typeof updDir==="function"){updDir();updateNav();renderList();updNext();updInfo();
+  if(typeof updDir==="function"){updDir();updateNav();renderList();updNext();updInfo();updPw();
     if(!busyOn)$("busy").textContent=""}
 }
 
@@ -262,7 +324,7 @@ let tt;
 function toast(m,err){const el=$("toast");el.textContent=m;el.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>el.className="",err?4500:2200)}
 
 /* ---------- state ---------- */
-const st={kind:null,name:"",pdf:null,page:1,pages:1,zoom:1,fit:true,sel:null,crops:[],dir:null,token:0};
+const st={ppx:.75,gKey:null,gPages:[],gName:null,gDirty:false,kind:null,name:"",pdf:null,page:1,pages:1,zoom:1,fit:true,sel:null,crops:[],dir:null,token:0};
 const cv=$("cv"),ctx=cv.getContext("2d"),stage=$("stage"),scrollEl=$("scroll"),selEl=$("sel");
 const pv=$("pv"),pvctx=pv.getContext("2d");
 
@@ -288,13 +350,21 @@ function updNext(){
   const r=serial();
   $("nextChip").innerHTML=t("next")+"<b>"+serialName(r,r.s+1).replace(/</g,"&lt;")+"."+extNow()+"</b>";
 }
-function newGroup(){
+async function newGroup(){
   const r=serial();
   if(r.s===0){toast(t("tEmptyG"));return}
+  if(S.pdfGroup&&!st.dir&&st.gDirty&&st.gPages.length){
+    try{await writeGroupPdf(r);toast(t("tGpdf")+groupPdfName(r))}catch(e){toast(t("eGpdf")+(e.message||e),true)}
+  }
   r.g++;r.s=0;putSerial(r);updNext();
   toast(t("tNewG")+pad(r.g,2));
 }
 $("bNew").onclick=newGroup;
+$("bGpdf").onclick=async()=>{
+  const r=serial();
+  if(!st.gPages.length||st.gKey!==r.d+"#"+r.g){toast(t("tGNone"));return}
+  try{await writeGroupPdf(r);toast(t("tGpdf")+(st.gName||groupPdfName(r)))}catch(e){toast(t("eGpdf")+(e.message||e),true)}
+};
 setInterval(updNext,30000);
 
 /* ---------- pdf.js loader (embedded, offline) ---------- */
@@ -317,7 +387,7 @@ async function loadPdfLib(){
 function isPdf(f){return f.type==="application/pdf"||/\.pdf$/i.test(f.name)}
 
 async function openFile(f){
-  if(!f)return;
+  if(!f||locked)return;
   busy(true,t("loading"));
   try{
     clearSel();
@@ -344,7 +414,7 @@ async function openFile(f){
       cv.width=w;cv.height=h;
       ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
       URL.revokeObjectURL(url);
-      Object.assign(st,{kind:"img",pdf:null,page:1,pages:1,fit:true});
+      Object.assign(st,{kind:"img",pdf:null,page:1,pages:1,fit:true,ppx:.75});
       showStage();
     }
     $("fileChip").textContent=f.name;
@@ -365,6 +435,7 @@ async function renderPdfPage(){
     let vp=page.getViewport({scale});
     const maxPx=120e6;
     if(vp.width*vp.height>maxPx){scale*=Math.sqrt(maxPx/(vp.width*vp.height));vp=page.getViewport({scale})}
+    st.ppx=1/scale;
     if(renderTask){try{renderTask.cancel()}catch(e){}}
     const off=document.createElement("canvas");
     off.width=Math.floor(vp.width);off.height=Math.floor(vp.height);
@@ -490,19 +561,19 @@ function drawSel(){
   $("selinfo").style.bottom=(s.y*z<24?"-22px":"auto");
 }
 function updInfo(){
-  $("pvInfo").textContent=(st.sel&&pv.style.display==="block")?(pv.width+" × "+pv.height+" px"):"—";
+  $("pvInfo").textContent=(pv.style.display==="block")?(pv.width+" × "+pv.height+" px"):"—";
 }
 function clearSel(){
   st.sel=null;drawSel();
   pv.style.display="none";$("pvempty").style.display="block";
   updInfo();$("bSave").disabled=true;
 }
-function cropCanvas(){
+function cropCanvas(forceWhite){
   const s=st.sel;if(!s)return null;
   const c=document.createElement("canvas");
   c.width=Math.round(s.w);c.height=Math.round(s.h);
   const x=c.getContext("2d");
-  const needWhite=S.white||S.fmt==="jpg";
+  const needWhite=forceWhite||S.white||S.fmt==="jpg";
   if(needWhite){x.fillStyle="#fff";x.fillRect(0,0,c.width,c.height)}
   x.drawImage(cv,s.x,s.y,s.w,s.h,0,0,c.width,c.height);
   return c;
@@ -529,35 +600,120 @@ async function uniqueName(dir,name){
   return name;
 }
 let saving=false;
+async function ensurePerm(){
+  let p=await st.dir.queryPermission({mode:"readwrite"});
+  if(p!=="granted")p=await st.dir.requestPermission({mode:"readwrite"});
+  if(p!=="granted")throw new Error(t("ePerm"));
+}
+async function writeOut(blob,name){
+  if(st.dir){
+    try{
+      await ensurePerm();
+      name=await uniqueName(st.dir,name);
+      const fh=await st.dir.getFileHandle(name,{create:true});
+      const w=await fh.createWritable();await w.write(blob);await w.close();
+      return {name,dirName:st.dir.name};
+    }catch(e){
+      console.error(e);toast(t("eFolderDl")+(e.message||e),true);
+    }
+  }
+  download(blob,name);
+  return {name,dirName:null};
+}
+/* --- minimal PDF writer (JPEG pages) --- */
+function jpegInfo(u){
+  let i=2;
+  while(i+9<u.length){
+    if(u[i]!==0xFF){i++;continue}
+    const m=u[i+1];
+    if(m>=0xC0&&m<=0xCF&&m!==0xC4&&m!==0xC8&&m!==0xCC)return {h:(u[i+5]<<8)|u[i+6],w:(u[i+7]<<8)|u[i+8],c:u[i+9]};
+    i+=2+((u[i+2]<<8)|u[i+3]);
+  }
+  return null;
+}
+function makePdf(pages){
+  const enc=new TextEncoder(),chunks=[],offs=[];let pos=0;
+  const push=x=>{const u=typeof x==="string"?enc.encode(x):x;chunks.push(u);pos+=u.length};
+  const f=n=>String(+n.toFixed(2));
+  const obj=(id,fn)=>{offs[id]=pos;push(id+" 0 obj\n");fn();push("\nendobj\n")};
+  const n=pages.length;
+  push("%PDF-1.4\n");
+  obj(1,()=>push("<< /Type /Catalog /Pages 2 0 R >>"));
+  obj(2,()=>push("<< /Type /Pages /Count "+n+" /Kids ["+pages.map((_,i)=>(3+3*i)+" 0 R").join(" ")+"] >>"));
+  pages.forEach((p,i)=>{
+    const pid=3+3*i,cid=4+3*i,iid=5+3*i;
+    const k=Math.min(1,14400/Math.max(p.pw,p.ph));
+    const pw=f(p.pw*k),ph=f(p.ph*k);
+    obj(pid,()=>push("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+pw+" "+ph+"] /Resources << /XObject << /Im0 "+iid+" 0 R >> >> /Contents "+cid+" 0 R >>"));
+    const cs="q "+pw+" 0 0 "+ph+" 0 0 cm /Im0 Do Q";
+    obj(cid,()=>push("<< /Length "+cs.length+" >>\nstream\n"+cs+"\nendstream"));
+    obj(iid,()=>{
+      push("<< /Type /XObject /Subtype /Image /Width "+p.w+" /Height "+p.h+" /ColorSpace /"+(p.c===1?"DeviceGray":"DeviceRGB")+" /BitsPerComponent 8 /Filter /DCTDecode /Length "+p.jpg.length+" >>\nstream\n");
+      push(p.jpg);push("\nendstream");
+    });
+  });
+  const total=3+3*n,xref=pos;
+  push("xref\n0 "+total+"\n0000000000 65535 f \n");
+  for(let id=1;id<total;id++)push(String(offs[id]).padStart(10,"0")+" 00000 n \n");
+  push("trailer\n<< /Size "+total+" /Root 1 0 R >>\nstartxref\n"+xref+"\n%%EOF");
+  return new Blob(chunks,{type:"application/pdf"});
+}
+async function pdfPage(canvas,ppx){
+  const jb=await toBlob(canvas,"image/jpeg",S.q/100);
+  if(!jb)throw new Error(t("eBlob"));
+  const jpg=new Uint8Array(await jb.arrayBuffer());
+  const inf=jpegInfo(jpg)||{w:canvas.width,h:canvas.height,c:3};
+  return {jpg,w:inf.w,h:inf.h,c:inf.c,pw:inf.w*ppx,ph:inf.h*ppx,thumb:jb};
+}
+function groupPdfName(r){return (((S.prefix||"")+pad(r.g,2)).replace(/[\\\/:*?"<>|]+/g,"_"))+".pdf"}
+async function writeGroupPdf(r){
+  const blob=makePdf(st.gPages);
+  const base=groupPdfName(r);
+  if(st.dir){
+    await ensurePerm();
+    if(!st.gName)st.gName=await uniqueName(st.dir,base);
+    const fh=await st.dir.getFileHandle(st.gName,{create:true});
+    const w=await fh.createWritable();await w.write(blob);await w.close();
+  }else download(blob,base);
+  st.gDirty=false;
+}
 async function saveCurrent(){
   if(!st.sel||saving)return;
   saving=true;
+  const selAtStart=st.sel;
   try{
     const c=cropCanvas();
-    const [mime,ext]=FM[S.fmt]||FM.jpg;
-    const blob=await toBlob(c,mime,S.q/100);
-    if(!blob)throw new Error(t("eBlob"));
+    const cw=cropCanvas(true);
     const r=serial();
     const seq=r.s+1;
-    let name=(serialName(r,seq)).replace(/[\\\/:*?"<>|]+/g,"_")+"."+ext,dirName=null;
-    if(st.dir){
-      try{
-        let perm=await st.dir.queryPermission({mode:"readwrite"});
-        if(perm!=="granted")perm=await st.dir.requestPermission({mode:"readwrite"});
-        if(perm!=="granted")throw new Error(t("ePerm"));
-        name=await uniqueName(st.dir,name);
-        const fh=await st.dir.getFileHandle(name,{create:true});
-        const w=await fh.createWritable();await w.write(blob);await w.close();
-        dirName=st.dir.name;
-      }catch(e){
-        console.error(e);
-        toast(t("eFolderDl")+(e.message||e),true);
-        download(blob,name);
+    const base=serialName(r,seq).replace(/[\\\/:*?"<>|]+/g,"_");
+    const [mime,ext]=FM[S.fmt]||FM.jpg;
+    const names=[];
+    let pg=null;
+    if(S.pdfEach||S.pdfGroup)pg=await pdfPage(cw,st.ppx);
+    if(S.saveImg||(!S.pdfEach&&!S.pdfGroup)){
+      const blob=await toBlob(c,mime,S.q/100);
+      if(!blob)throw new Error(t("eBlob"));
+      const o=await writeOut(blob,base+"."+ext);
+      addCrop(blob,o.name,c.width,c.height,o.dirName,blob);names.push(o.name);
+    }
+    if(S.pdfEach){
+      const blob=makePdf([pg]);
+      const o=await writeOut(blob,base+".pdf");
+      addCrop(blob,o.name,c.width,c.height,o.dirName,pg.thumb);names.push(o.name);
+    }
+    if(S.pdfGroup){
+      const key=r.d+"#"+r.g;
+      if(st.gKey!==key){st.gKey=key;st.gPages=[];st.gName=null;st.gDirty=false}
+      st.gPages.push(pg);st.gDirty=true;
+      if(st.dir){
+        try{await writeGroupPdf(r)}catch(e){console.error(e);toast(t("eGpdf")+(e.message||e),true)}
       }
-    }else download(blob,name);
+      names.push(groupPdfName(r));
+    }
     r.s=seq;putSerial(r);updNext();
-    addCrop(blob,name,c.width,c.height,dirName);
-    toast(t("tSaved")+name);
+    if(st.sel===selAtStart){st.sel=null;drawSel();$("bSave").disabled=true}
+    toast(t("tSaved")+names.join(" + "));
   }catch(e){console.error(e);toast(t("eSave")+(e.message||e),true)}
   finally{saving=false}
 }
@@ -568,8 +724,8 @@ function download(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
 function fmtSize(b){return b>1048576?(b/1048576).toFixed(2)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
-function addCrop(blob,name,w,h,dirName){
-  const url=URL.createObjectURL(blob);
+function addCrop(blob,name,w,h,dirName,thumb){
+  const url=URL.createObjectURL(thumb||blob);
   st.crops.unshift({blob,name,w,h,dirName,url});
   while(st.crops.length>60){const o=st.crops.pop();URL.revokeObjectURL(o.url)}
   renderList();
@@ -613,13 +769,20 @@ $("bDir").onclick=pickDir;$("sDirBtn").onclick=pickDir;
 function loadSetUI(){
   $("sFmt").value=S.fmt;$("sQ").value=S.q;$("sQv").textContent=S.q;
   $("sAuto").checked=S.auto;$("sDpi").value=S.dpi;$("sWhite").checked=S.white;
-  $("sPre").value=S.prefix;$("sTheme").value=S.theme;$("sLang").value=S.lang;
+  $("sPre").value=S.prefix;$("sImg").checked=S.saveImg;$("sPdfEach").checked=S.pdfEach;$("sPdfGrp").checked=S.pdfGroup;$("sTheme").value=S.theme;$("sLang").value=S.lang;
   $("sQ").disabled=S.fmt==="png";
 }
 $("bSet").onclick=()=>{loadSetUI();updDir();$("dlg").showModal()};
 $("sClose").onclick=()=>$("dlg").close();
 $("sFmt").onchange=e=>{S.fmt=e.target.value;$("sQ").disabled=S.fmt==="png";saveS();updNext();if(st.sel)updatePreview()};
 $("sQ").oninput=e=>{S.q=+e.target.value;$("sQv").textContent=S.q;saveS()};
+function outChanged(){
+  if(!S.saveImg&&!S.pdfEach&&!S.pdfGroup){S.saveImg=true;$("sImg").checked=true}
+  saveS();$("bGpdf").style.display=S.pdfGroup?"":"none";
+}
+$("sImg").onchange=e=>{S.saveImg=e.target.checked;outChanged()};
+$("sPdfEach").onchange=e=>{S.pdfEach=e.target.checked;outChanged()};
+$("sPdfGrp").onchange=e=>{S.pdfGroup=e.target.checked;outChanged()};
 $("sAuto").onchange=e=>{S.auto=e.target.checked;saveS()};
 $("sWhite").onchange=e=>{S.white=e.target.checked;saveS();if(st.sel)updatePreview()};
 $("sPre").oninput=e=>{S.prefix=e.target.value.replace(/[\\\/:*?"<>|]+/g,"_");saveS();updNext()};
@@ -652,6 +815,7 @@ window.addEventListener("paste",e=>{
   for(const f of items){if(f.type.startsWith("image/")){e.preventDefault();openFile(new File([f],"clipboard.png",{type:f.type}));return}}
 });
 window.addEventListener("keydown",e=>{
+  if(locked)return;
   if(e.target.closest&&e.target.closest("input,select,textarea"))return;
   if($("dlg").open)return;
   if(e.code==="Space"){spaceDown=true;if(st.kind)e.preventDefault();stage.style.cursor="grab";return}
@@ -669,7 +833,117 @@ window.addEventListener("keydown",e=>{
 });
 window.addEventListener("keyup",e=>{if(e.code==="Space"){spaceDown=false;stage.style.cursor="crosshair"}});
 
+
+/* ---------- divider (resizable right panel) ---------- */
+const mainEl=document.querySelector("main");
+function setRw(v,save){
+  const max=Math.max(280,Math.min(900,mainEl.clientWidth-340));
+  const rw=Math.round(Math.max(260,Math.min(max,v)));
+  document.documentElement.style.setProperty("--rw",rw+"px");
+  if(save){S.rw=rw;saveS()}
+  if(st.kind&&st.fit)fitPage();
+}
+let dvDrag=false;
+$("divider").addEventListener("pointerdown",e=>{dvDrag=true;$("divider").classList.add("on");$("divider").setPointerCapture(e.pointerId);e.preventDefault()});
+$("divider").addEventListener("pointermove",e=>{
+  if(!dvDrag)return;
+  const r=mainEl.getBoundingClientRect();
+  setRw(r.right-10-e.clientX-5,false);
+});
+$("divider").addEventListener("pointerup",()=>{
+  if(!dvDrag)return;dvDrag=false;$("divider").classList.remove("on");
+  const v=parseInt(getComputedStyle(document.documentElement).getPropertyValue("--rw"))||340;
+  S.rw=v;saveS();
+});
+$("divider").addEventListener("dblclick",()=>setRw(340,true));
+setRw(S.rw||340,false);
+window.addEventListener("resize",()=>setRw(S.rw||340,false));
+
+/* ---------- password (simple lock) ---------- */
+const hasCrypto=!!(window.crypto&&crypto.subtle);
+let locked=false,pwMode=null;
+function b64(u){let x="";u.forEach(c=>x+=String.fromCharCode(c));return btoa(x)}
+function unb64(x){const b=atob(x),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return u}
+async function derive(pw,salt,it){
+  const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);
+  return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",hash:"SHA-256",salt,iterations:it},k,256));
+}
+function getPw(){try{return JSON.parse(localStorage.getItem("cutfit.pw"))}catch(e){return null}}
+async function makePw(pw){
+  const salt=crypto.getRandomValues(new Uint8Array(16)),it=150000;
+  return {s:b64(salt),i:it,h:b64(await derive(pw,salt,it))};
+}
+async function checkPw(pw,rec){
+  if(!rec)return false;
+  const h=await derive(pw,unb64(rec.s),rec.i),a=unb64(rec.h);
+  if(a.length!==h.length)return false;
+  let d=0;for(let i=0;i<a.length;i++)d|=a[i]^h[i];
+  return d===0;
+}
+function updPw(){
+  const on=!!getPw();
+  $("pwNote").textContent=on?t("pwOnNote"):t("pwOffNote");
+  $("pwSet").style.display=on?"none":"";
+  $("pwChg").style.display=on?"":"none";
+  $("pwOffB").style.display=on?"":"none";
+  $("bLock").style.display=on?"":"none";
+}
+function openPw(mode){
+  if(!hasCrypto){toast(t("pwNoSup"),true);return}
+  pwMode=mode;
+  $("pwTitle").textContent=t(mode==="set"?"pwTSet":mode==="chg"?"pwTChange":"pwTOff");
+  $("pwOld").style.display=mode==="set"?"none":"";
+  $("pwNew").style.display=mode==="off"?"none":"";
+  $("pwConf").style.display=mode==="off"?"none":"";
+  $("pwOld").value=$("pwNew").value=$("pwConf").value="";$("pwErr").textContent="";
+  $("pwDlg").showModal();
+  (mode==="set"?$("pwNew"):$("pwOld")).focus();
+}
+async function pwSubmit(){
+  const err=m=>{$("pwErr").textContent=m};
+  const rec=getPw(),o=$("pwOld").value,n=$("pwNew").value,c=$("pwConf").value;
+  try{
+    if(pwMode!=="set"&&!await checkPw(o,rec)){err(t("pwWrong"));return}
+    if(pwMode==="off"){
+      try{localStorage.removeItem("cutfit.pw")}catch(e){}
+      $("pwDlg").close();updPw();toast(t("pwDoneOff"));return;
+    }
+    if(n.length<4){err(t("pwShort"));return}
+    if(n!==c){err(t("pwMis"));return}
+    const nr=await makePw(n);
+    try{localStorage.setItem("cutfit.pw",JSON.stringify(nr))}catch(e){}
+    if(!getPw()){err(t("pwNoStore"));return}
+    $("pwDlg").close();updPw();toast(t(pwMode==="set"?"pwDoneSet":"pwDoneChg"));
+  }catch(e){console.error(e);err(String(e.message||e))}
+}
+$("pwSet").onclick=()=>openPw("set");
+$("pwChg").onclick=()=>openPw("chg");
+$("pwOffB").onclick=()=>openPw("off");
+$("pwOk").onclick=pwSubmit;
+$("pwCancel").onclick=()=>$("pwDlg").close();
+["pwOld","pwNew","pwConf"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")pwSubmit();e.stopPropagation()}));
+function lock(){
+  if(!getPw())return;
+  locked=true;$("lkIn").value="";$("lkErr").textContent="";
+  if($("dlg").open)$("dlg").close();
+  $("lockDlg").showModal();$("lkIn").focus();
+}
+$("lockDlg").addEventListener("cancel",e=>e.preventDefault());
+async function tryUnlock(){
+  const rec=getPw();
+  if(!rec){locked=false;$("lockDlg").close();return}
+  try{
+    if(await checkPw($("lkIn").value,rec)){locked=false;$("lockDlg").close();$("lkIn").value=""}
+    else{$("lkErr").textContent=t("pwWrong");$("lkIn").select();await new Promise(r=>setTimeout(r,600))}
+  }catch(e){$("lkErr").textContent=String(e.message||e)}
+}
+$("lkOk").onclick=tryUnlock;
+$("lkIn").addEventListener("keydown",e=>{if(e.key==="Enter")tryUnlock();e.stopPropagation()});
+$("bLock").onclick=lock;
+
 applyLang();
+outChanged();
+lock();
 })();
 </script>
 </body>

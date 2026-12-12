@@ -7,4 +7,11 @@ Offline single-file HTML tool: open a PDF or any image (drag & drop, file picker
 - Settings: language (Bangla/English), format, quality, theme, PDF DPI, name prefix, auto-save.
 - File names: group+sequence (0101, 0102 ...). New group button -> 0201, 0202 ... Numbering restarts at 0101 every day.
 
-Developed by Islander Technologies — islandertechnologies@gmail.com
+
+- v1.2: resizable right panel (drag the divider), PDF output (per crop and per group), password lock (set/change/off), About/disclaimer in Settings, saved crop mark clears after save.
+
+Author & Rights holder: Amzad Hossain. Developed by Islander Technologies. Contact: islandertechnologies@gmail.com
+
+## Integrity
+SHA-256 of CutFit.html: `4709468cdcc4c4f377c0f11d3afd0128b743589b0c69792bb76a3c808e92be12`
+You can verify it with `certutil -hashfile CutFit.html SHA256` (Windows) and scan the file yourself with VirusTotal or any antivirus.
