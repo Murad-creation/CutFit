@@ -4,6 +4,7 @@ Offline single-file HTML tool: open a PDF or any image (drag & drop, file picker
 
 - Just double-click `CutFit.html` — no install, no internet (pdf.js is embedded).
 - Chrome/Edge: choose a save folder once; Firefox: saves to Downloads.
-- Settings: format, quality, theme, PDF DPI, file-name pattern, auto-save.
+- Settings: language (Bangla/English), format, quality, theme, PDF DPI, name prefix, auto-save.
+- File names: group+sequence (0101, 0102 ...). New group button -> 0201, 0202 ... Numbering restarts at 0101 every day.
 
 Developed by Islander Technologies — islandertechnologies@gmail.com

@@ -3,15 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>CutFit - ক্রপ টুল</title>
+<title>CutFit</title>
 <style>
 :root{
-  --bg:#f3f5f7;--panel:#ffffff;--panel2:#eef1f4;--text:#1b2430;--muted:#66717f;--line:#d9dfe6;
-  --accent:#0f8b8d;--accent-t:#ffffff;--danger:#c0392b;--canvasbg:#dfe4ea;--sel:#0f8b8d;
+  --bg:#c8d1dc;--panel:#ffffff;--panel2:#edf1f6;--band:#d3e3ee;--bandtext:#0b5c5e;
+  --text:#18212c;--muted:#566272;--line:#9aa8b8;--accent:#0f8b8d;--accent-t:#ffffff;
+  --canvasbg:#aeb9c6;--pvbg:#e4edf5;--sel:#0f8b8d;--shadow:0 2px 8px rgba(20,35,55,.18);
 }
 :root[data-theme="dark"]{
-  --bg:#14181d;--panel:#1c222a;--panel2:#252c36;--text:#e6ebf1;--muted:#93a0af;--line:#323b47;
-  --accent:#2bb3b5;--accent-t:#06191a;--danger:#ef6b5b;--canvasbg:#0f1216;--sel:#2bb3b5;
+  --bg:#0c0f13;--panel:#1b212a;--panel2:#232b36;--band:#1f3a3e;--bandtext:#7fdcdd;
+  --text:#e6ebf1;--muted:#93a0af;--line:#3d4959;--accent:#2bb3b5;--accent-t:#06191a;
+  --canvasbg:#12161b;--pvbg:#10151b;--sel:#2bb3b5;--shadow:0 2px 10px rgba(0,0,0,.5);
 }
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -22,134 +24,147 @@ button:hover:not(:disabled){border-color:var(--accent)}
 button:disabled{opacity:.45;cursor:default}
 button.primary{background:var(--accent);color:var(--accent-t);border-color:var(--accent);font-weight:600}
 button.icon{padding:6px 9px;min-width:34px}
-header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--panel);border-bottom:2px solid var(--line);flex-wrap:wrap;box-shadow:var(--shadow)}
 .brand{font-weight:700;font-size:17px;letter-spacing:.3px;margin-right:8px}
 .brand b{color:var(--accent)}
 .sp{flex:1}
 .chip{font-size:12px;color:var(--muted);max-width:260px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 340px}
-@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr 320px}}
-#left{display:flex;flex-direction:column;min-width:0;min-height:0;border-right:1px solid var(--line)}
-.tb{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line);flex-wrap:wrap}
+.chip.next{color:var(--text);background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:4px 9px}
+.chip.next b{color:var(--accent)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 340px;gap:10px;padding:10px}
+@media(max-width:800px){main{grid-template-columns:1fr;grid-template-rows:1fr 380px}}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;box-shadow:var(--shadow);overflow:hidden;display:flex;flex-direction:column;min-width:0;min-height:0}
+#right{display:flex;flex-direction:column;gap:10px;min-height:0;min-width:0}
+#right .grow{flex:1}
+.tb{display:flex;align-items:center;gap:6px;padding:6px 10px;background:var(--panel2);border-bottom:1px solid var(--line);flex-wrap:wrap}
 .tb .lbl{color:var(--muted);font-size:12px;min-width:56px;text-align:center}
+.tb input[type=number]{width:60px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:5px}
 #scroll{flex:1;min-height:0;overflow:auto;background:var(--canvasbg);position:relative}
-#stage{position:relative;margin:14px auto;width:max-content;box-shadow:0 2px 14px rgba(0,0,0,.3);cursor:crosshair;touch-action:none;user-select:none;display:none;background:#fff}
+#stage{position:relative;margin:14px auto;width:max-content;box-shadow:0 2px 14px rgba(0,0,0,.35);cursor:crosshair;touch-action:none;user-select:none;display:none;background:#fff}
 #stage canvas{display:block}
 #sel{position:absolute;border:2px solid var(--sel);background:rgba(15,139,141,.15);box-shadow:0 0 0 9999px rgba(0,0,0,.35);pointer-events:none;display:none}
 #selinfo{position:absolute;left:0;top:-22px;background:var(--sel);color:var(--accent-t);font-size:11px;padding:1px 6px;border-radius:3px;white-space:nowrap}
 #drop{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px;text-align:center;color:var(--muted);padding:20px}
-#drop .box{border:2px dashed var(--line);border-radius:14px;padding:40px 50px;max-width:520px}
+#drop .box{border:2px dashed var(--line);border-radius:14px;padding:40px 50px;max-width:520px;background:var(--panel);box-shadow:var(--shadow)}
 #drop h2{margin:0 0 6px;color:var(--text);font-size:19px}
 #overlay{position:fixed;inset:0;background:rgba(15,139,141,.25);border:4px dashed var(--accent);display:none;align-items:center;justify-content:center;font-size:26px;font-weight:700;z-index:50;pointer-events:none}
 #busy{position:absolute;top:10px;right:14px;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:4px 10px;font-size:12px;display:none;z-index:5}
-aside{display:flex;flex-direction:column;min-height:0;background:var(--panel)}
-aside h3{margin:0;padding:8px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--muted);background:var(--panel2);border-bottom:1px solid var(--line)}
-#pvwrap{height:230px;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--canvasbg);border-bottom:1px solid var(--line);position:relative}
-#pv{max-width:100%;max-height:100%;display:none;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.3)}
+.card h3{margin:0;padding:8px 12px;font-size:12px;text-transform:uppercase;letter-spacing:.6px;color:var(--bandtext);background:var(--band);border-bottom:1px solid var(--line)}
+#pvwrap{height:220px;display:flex;align-items:center;justify-content:center;padding:10px;background:var(--pvbg);border-bottom:1px solid var(--line);position:relative}
+#pv{max-width:100%;max-height:100%;display:none;background:#fff;box-shadow:0 1px 8px rgba(0,0,0,.35)}
 #pvempty{color:var(--muted);text-align:center;font-size:13px}
-.pvbar{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.pvbar{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap;background:var(--panel2)}
 .pvbar .info{flex:1;color:var(--muted);font-size:12px}
 #list{flex:1;overflow:auto;min-height:0}
 .item{display:flex;gap:10px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--line)}
-.item img{width:54px;height:42px;object-fit:contain;background:var(--canvasbg);border-radius:4px;flex:none}
+.item img{width:54px;height:42px;object-fit:contain;background:var(--pvbg);border:1px solid var(--line);border-radius:4px;flex:none}
 .item .nm{flex:1;min-width:0}
-.item .nm div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px}
+.item .nm div:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:13px;font-weight:600}
 .item .nm div:last-child{font-size:11px;color:var(--muted)}
 .empty{padding:16px;color:var(--muted);font-size:13px;text-align:center}
-footer{padding:6px 12px;background:var(--panel);border-top:1px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
+footer{padding:6px 12px;background:var(--panel);border-top:2px solid var(--line);font-size:12px;color:var(--muted);display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between}
 footer a{color:var(--accent);text-decoration:none}
 #toast{position:fixed;bottom:44px;left:50%;transform:translateX(-50%);background:#222;color:#fff;padding:8px 16px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99;max-width:90vw}
 #toast.on{opacity:.95}
 #toast.err{background:#b3261e}
-dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:0;width:min(480px,94vw)}
+dialog{border:1px solid var(--line);border-radius:12px;background:var(--panel);color:var(--text);padding:0;width:min(500px,94vw);box-shadow:var(--shadow)}
 dialog::backdrop{background:rgba(0,0,0,.5)}
-dialog h2{margin:0;padding:14px 18px;font-size:16px;border-bottom:1px solid var(--line)}
+dialog h2{margin:0;padding:14px 18px;font-size:16px;border-bottom:1px solid var(--line);background:var(--band);color:var(--bandtext)}
 .rows{padding:6px 18px;max-height:70vh;overflow:auto}
 .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid var(--line)}
 .row:last-child{border:0}
 .row small{display:block;color:var(--muted);font-size:11px}
 .row select,.row input[type=text],.row input[type=number]{background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px 8px;width:170px}
 .row input[type=range]{width:130px}
-.dfoot{padding:12px 18px;text-align:right;border-top:1px solid var(--line)}
+.dfoot{padding:12px 18px;text-align:right;border-top:1px solid var(--line);background:var(--panel2)}
 kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:0 5px;font-size:11px}
 </style>
 </head>
 <body>
 <header>
   <div class="brand">Cut<b>Fit</b></div>
-  <button id="bOpen" class="primary">📂 ফাইল খুলুন</button>
-  <button id="bDir" title="ক্রপ করা ছবি যে ফোল্ডারে জমা হবে">📁 সেভ ফোল্ডার</button>
-  <span class="chip" id="dirChip">ফোল্ডার: ডাউনলোড</span>
+  <button id="bOpen" class="primary" data-i18n="open"></button>
+  <button id="bDir" data-i18n="folder" data-i18n-title="folderT"></button>
+  <span class="chip" id="dirChip"></span>
+  <button id="bNew" data-i18n="newG" data-i18n-title="newGT"></button>
+  <span class="chip next" id="nextChip"></span>
   <span class="sp"></span>
   <span class="chip" id="fileChip"></span>
-  <button id="bTheme" class="icon" title="থিম বদলান">🌓</button>
-  <button id="bSet">⚙ সেটিংস</button>
+  <button id="bLang" class="icon" data-i18n-title="langT">🌐</button>
+  <button id="bTheme" class="icon" data-i18n-title="themeT">🌓</button>
+  <button id="bSet" data-i18n="settings"></button>
   <input type="file" id="fileIn" hidden accept="application/pdf,image/*,.pdf,.jpg,.jpeg,.png,.webp,.bmp,.gif,.avif,.svg,.ico">
 </header>
 
 <main>
-  <section id="left">
+  <section id="left" class="card">
     <div class="tb">
-      <button id="pPrev" class="icon" disabled title="আগের পেজ (←)">◀</button>
+      <button id="pPrev" class="icon" disabled data-i18n-title="prevT">◀</button>
       <span class="lbl" id="pLbl">—</span>
-      <button id="pNext" class="icon" disabled title="পরের পেজ (→)">▶</button>
-      <input type="number" id="pGo" min="1" value="1" style="width:60px;background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:5px" disabled title="পেজ নম্বরে যান (Enter)">
+      <button id="pNext" class="icon" disabled data-i18n-title="nextT">▶</button>
+      <input type="number" id="pGo" min="1" value="1" disabled data-i18n-title="goT">
       <span class="sp"></span>
-      <button id="zOut" class="icon" title="জুম আউট (−)">−</button>
+      <button id="zOut" class="icon" data-i18n-title="zoutT">−</button>
       <span class="lbl" id="zLbl">100%</span>
-      <button id="zIn" class="icon" title="জুম ইন (+)">+</button>
-      <button id="zFit" title="পুরো পেজ স্ক্রিনে (F)">ফিট</button>
-      <button id="z100" title="১০০% (1)">১:১</button>
+      <button id="zIn" class="icon" data-i18n-title="zinT">+</button>
+      <button id="zFit" data-i18n="fit" data-i18n-title="fitT"></button>
+      <button id="z100" data-i18n="one" data-i18n-title="oneT"></button>
     </div>
     <div id="scroll">
-      <div id="busy">লোড হচ্ছে…</div>
+      <div id="busy"></div>
       <div id="drop"><div class="box">
-        <h2>PDF বা ছবি এখানে ড্র্যাগ করুন</h2>
-        <div>অথবা <b>ফাইল খুলুন</b> বাটনে ক্লিক করুন বা <kbd>Ctrl</kbd>+<kbd>V</kbd> দিয়ে পেস্ট করুন</div>
-        <div style="margin-top:10px;font-size:12px">তারপর মাউস দিয়ে টেনে যতটুকু মার্ক করবেন ততটুকু ছবি হয়ে সেভ হবে</div>
+        <h2 data-i18n="dropTitle"></h2>
+        <div data-i18n="dropOr"></div>
+        <div style="margin-top:10px;font-size:12px" data-i18n="dropHint"></div>
       </div></div>
       <div id="stage"><canvas id="cv"></canvas><div id="sel"><div id="selinfo"></div></div></div>
     </div>
   </section>
 
-  <aside>
-    <h3>ক্রপ প্রিভিউ</h3>
-    <div id="pvwrap"><canvas id="pv"></canvas><div id="pvempty">মাউস দিয়ে টেনে এলাকা মার্ক করুন</div></div>
-    <div class="pvbar">
-      <span class="info" id="pvInfo">—</span>
-      <button id="bSave" class="primary" disabled title="Enter">💾 সেভ</button>
-    </div>
-    <h3>সেভ করা ছবি <span id="cnt"></span></h3>
-    <div id="list"><div class="empty">এখনো কিছু সেভ হয়নি</div></div>
+  <aside id="right">
+    <section class="card">
+      <h3 data-i18n="pvTitle"></h3>
+      <div id="pvwrap"><canvas id="pv"></canvas><div id="pvempty" data-i18n="pvEmpty"></div></div>
+      <div class="pvbar">
+        <span class="info" id="pvInfo">—</span>
+        <button id="bSave" class="primary" disabled data-i18n="save" title="Enter"></button>
+      </div>
+    </section>
+    <section class="card grow">
+      <h3><span data-i18n="listTitle"></span> <span id="cnt"></span></h3>
+      <div id="list"></div>
+    </section>
   </aside>
 </main>
 
 <footer>
-  <span><kbd>←</kbd><kbd>→</kbd> পেজ · <kbd>Ctrl</kbd>+স্ক্রল জুম · <kbd>Space</kbd>+ড্র্যাগ বা মাঝের বাটন = স্ক্রল · <kbd>Enter</kbd> সেভ · <kbd>Esc</kbd> বাতিল</span>
+  <span data-i18n="keys"></span>
   <span>Developed by Islander Technologies · <a href="mailto:islandertechnologies@gmail.com">islandertechnologies@gmail.com</a></span>
 </footer>
 
-<div id="overlay">ফাইল ছেড়ে দিন</div>
+<div id="overlay" data-i18n="dropFile"></div>
 <div id="toast"></div>
 
 <dialog id="dlg">
-  <h2>⚙ সেটিংস</h2>
+  <h2 data-i18n="setTitle"></h2>
   <div class="rows">
-    <div class="row"><div>ছবির ফরম্যাট</div>
+    <div class="row"><div data-i18n="sLang"></div>
+      <select id="sLang"><option value="bn">বাংলা</option><option value="en">English</option></select></div>
+    <div class="row"><div data-i18n="sFmt"></div>
       <select id="sFmt"><option value="jpg">JPG</option><option value="png">PNG</option><option value="webp">WEBP</option></select></div>
-    <div class="row"><div>কোয়ালিটি <small>JPG/WEBP এর জন্য</small></div>
+    <div class="row"><div data-i18n="sQ"></div>
       <div><input type="range" id="sQ" min="10" max="100" step="1"> <b id="sQv"></b>%</div></div>
-    <div class="row"><div>মার্ক করার সাথে সাথে অটো সেভ</div><input type="checkbox" id="sAuto"></div>
-    <div class="row"><div>PDF রেজোলিউশন (DPI) <small>বেশি হলে ক্রপ পরিষ্কার, কিন্তু ধীর</small></div>
+    <div class="row"><div data-i18n="sAuto"></div><input type="checkbox" id="sAuto"></div>
+    <div class="row"><div data-i18n="sDpi"></div>
       <input type="number" id="sDpi" min="72" max="600" step="10"></div>
-    <div class="row"><div>ব্যাকগ্রাউন্ড সাদা করুন <small>JPG তে স্বচ্ছতা থাকে না, তাই সাদা হবে</small></div><input type="checkbox" id="sWhite"></div>
-    <div class="row"><div>ফাইলের নামের প্যাটার্ন <small>{name} {page} {n} {date} {time}</small></div>
-      <input type="text" id="sPat"></div>
-    <div class="row"><div>থিম</div>
-      <select id="sTheme"><option value="auto">অটো</option><option value="light">লাইট</option><option value="dark">ডার্ক</option></select></div>
-    <div class="row"><div>সেভ ফোল্ডার <small id="sDirNote"></small></div><button id="sDirBtn">ফোল্ডার বাছুন</button></div>
+    <div class="row"><div data-i18n="sWhite"></div><input type="checkbox" id="sWhite"></div>
+    <div class="row"><div data-i18n="sPre"></div>
+      <input type="text" id="sPre" maxlength="30"></div>
+    <div class="row"><div data-i18n="sTheme"></div>
+      <select id="sTheme"><option value="auto" data-i18n="thAuto"></option><option value="light" data-i18n="thLight"></option><option value="dark" data-i18n="thDark"></option></select></div>
+    <div class="row"><div><span data-i18n="sDir"></span><small id="sDirNote"></small></div><button id="sDirBtn" data-i18n="sDirBtn"></button></div>
   </div>
-  <div class="dfoot"><button class="primary" id="sClose">ঠিক আছে</button></div>
+  <div class="dfoot"><button class="primary" id="sClose" data-i18n="ok"></button></div>
 </dialog>
 
 <!-- Embedded pdf.js (Mozilla, Apache-2.0), base64 -->
@@ -160,30 +175,127 @@ kbd{background:var(--panel2);border:1px solid var(--line);border-radius:4px;padd
 (function(){
 "use strict";
 const $=id=>document.getElementById(id);
-const DEF={fmt:"jpg",q:92,auto:true,dpi:200,white:true,pat:"{name}_p{page}_{n}",theme:"auto"};
+const DEF={fmt:"jpg",q:92,auto:true,dpi:200,white:true,prefix:"",theme:"auto",lang:"bn"};
 let S=Object.assign({},DEF);
 try{Object.assign(S,JSON.parse(localStorage.getItem("cutfit.settings")||"{}"))}catch(e){}
+if(S.lang!=="en"&&S.lang!=="bn")S.lang="bn";
 function saveS(){try{localStorage.setItem("cutfit.settings",JSON.stringify(S))}catch(e){}}
+
+/* ---------- language ---------- */
+const T={
+bn:{
+ open:"📂 ফাইল খুলুন",folder:"📁 সেভ ফোল্ডার",folderT:"ক্রপ করা ছবি যে ফোল্ডারে জমা হবে",
+ dirLbl:"ফোল্ডার: ",dirDl:"ডাউনলোড",newG:"＋ নতুন গ্রুপ",newGT:"নতুন গ্রুপ শুরু (নাম ০২০১ থেকে চলবে) — N",next:"পরের নাম: ",
+ langT:"Language / ভাষা",themeT:"থিম বদলান",settings:"⚙ সেটিংস",
+ prevT:"আগের পেজ (←)",nextT:"পরের পেজ (→)",goT:"পেজ নম্বরে যান (Enter)",zoutT:"জুম আউট (−)",zinT:"জুম ইন (+)",
+ fit:"ফিট",fitT:"পুরো পেজ স্ক্রিনে (F)",one:"১:১",oneT:"১০০% (1)",image:"ছবি",
+ dropTitle:"PDF বা ছবি এখানে ড্র্যাগ করুন",
+ dropOr:"অথবা <b>ফাইল খুলুন</b> বাটনে ক্লিক করুন বা <kbd>Ctrl</kbd>+<kbd>V</kbd> দিয়ে পেস্ট করুন",
+ dropHint:"তারপর মাউস দিয়ে টেনে যতটুকু মার্ক করবেন ততটুকু ছবি হয়ে সেভ হবে",
+ pvTitle:"ক্রপ প্রিভিউ",pvEmpty:"মাউস দিয়ে টেনে এলাকা মার্ক করুন",save:"💾 সেভ",
+ listTitle:"সেভ করা ছবি",listEmpty:"এখনো কিছু সেভ হয়নি",
+ keys:"<kbd>←</kbd><kbd>→</kbd> পেজ · <kbd>Ctrl</kbd>+স্ক্রল জুম · <kbd>Space</kbd>+ড্র্যাগ বা মাঝের বাটন = স্ক্রল · <kbd>Enter</kbd> সেভ · <kbd>N</kbd> নতুন গ্রুপ · <kbd>Esc</kbd> বাতিল",
+ dropFile:"ফাইল ছেড়ে দিন",setTitle:"⚙ সেটিংস",sLang:"ভাষা",sFmt:"ছবির ফরম্যাট",
+ sQ:"কোয়ালিটি <small>JPG/WEBP এর জন্য</small>",sAuto:"মার্ক করার সাথে সাথে অটো সেভ",
+ sDpi:"PDF রেজোলিউশন (DPI) <small>বেশি হলে ক্রপ পরিষ্কার, কিন্তু ধীর</small>",
+ sWhite:"ব্যাকগ্রাউন্ড সাদা করুন <small>JPG তে স্বচ্ছতা থাকে না, তাই সাদা হবে</small>",
+ sPre:"নামের প্রিফিক্স <small>ঐচ্ছিক। খালি থাকলে শুধু নম্বর (0101)</small>",
+ sTheme:"থিম",thAuto:"অটো",thLight:"লাইট",thDark:"ডার্ক",sDir:"সেভ ফোল্ডার",sDirBtn:"ফোল্ডার বাছুন",ok:"ঠিক আছে",
+ dirNone:"বাছা হয়নি, ডাউনলোড ফোল্ডারে যাবে",dirNo:"এই ব্রাউজারে সম্ভব নয়, ডাউনলোড ফোল্ডারে যাবে",dirNow:"এখন: ",
+ loading:"লোড হচ্ছে…",rendering:"পেজ রেন্ডার হচ্ছে…",
+ pwd:"এই PDF এর পাসওয়ার্ড দিন:",pwdBad:"ভুল পাসওয়ার্ড। আবার দিন:",
+ eFmt:"এই ছবির ফরম্যাট ব্রাউজার খুলতে পারছে না",eBig:"ছবিটি অনেক বড়",eOpen:"ফাইল খোলা যায়নি: ",eRender:"পেজ রেন্ডার হয়নি: ",
+ eBlob:"ছবি তৈরি হয়নি (সাইজ অনেক বড় হতে পারে)",ePerm:"ফোল্ডারের অনুমতি পাওয়া যায়নি",eFolderDl:"ফোল্ডারে সেভ হয়নি, ডাউনলোড হচ্ছে: ",eSave:"সেভ ব্যর্থ: ",
+ tSaved:"সেভ হয়েছে: ",tDir:"সেভ ফোল্ডার: ",eNoDir:"এই ব্রাউজারে ফোল্ডার বাছাই চলে না (Chrome/Edge লাগবে)। ক্রপ ডাউনলোড ফোল্ডারে যাবে।",eDirPick:"ফোল্ডার বাছা যায়নি: ",
+ tEmptyG:"এই গ্রুপে এখনো কিছু সেভ হয়নি",tNewG:"নতুন গ্রুপ শুরু: ",
+ where_dl:"ডাউনলোড",where_dir:"ফোল্ডার: ",dlAgain:"আবার ডাউনলোড",rmT:"তালিকা থেকে সরান (ফাইল মুছবে না)"
+},
+en:{
+ open:"📂 Open file",folder:"📁 Save folder",folderT:"Cropped images are saved into this folder",
+ dirLbl:"Folder: ",dirDl:"Downloads",newG:"＋ New group",newGT:"Start a new group (names continue from 0201) — N",next:"Next name: ",
+ langT:"Language / ভাষা",themeT:"Switch theme",settings:"⚙ Settings",
+ prevT:"Previous page (←)",nextT:"Next page (→)",goT:"Go to page number (Enter)",zoutT:"Zoom out (−)",zinT:"Zoom in (+)",
+ fit:"Fit",fitT:"Fit whole page (F)",one:"1:1",oneT:"100% (1)",image:"Image",
+ dropTitle:"Drag a PDF or image here",
+ dropOr:"or click <b>Open file</b>, or paste with <kbd>Ctrl</kbd>+<kbd>V</kbd>",
+ dropHint:"Then drag with the mouse — the marked area is saved as an image",
+ pvTitle:"Crop preview",pvEmpty:"Drag with the mouse to mark an area",save:"💾 Save",
+ listTitle:"Saved images",listEmpty:"Nothing saved yet",
+ keys:"<kbd>←</kbd><kbd>→</kbd> page · <kbd>Ctrl</kbd>+scroll zoom · <kbd>Space</kbd>+drag or middle button = pan · <kbd>Enter</kbd> save · <kbd>N</kbd> new group · <kbd>Esc</kbd> cancel",
+ dropFile:"Drop the file",setTitle:"⚙ Settings",sLang:"Language",sFmt:"Image format",
+ sQ:"Quality <small>for JPG/WEBP</small>",sAuto:"Auto-save when selection is made",
+ sDpi:"PDF resolution (DPI) <small>Higher = sharper crops, but slower</small>",
+ sWhite:"White background <small>JPG has no transparency, so it becomes white</small>",
+ sPre:"Name prefix <small>Optional. Empty = number only (0101)</small>",
+ sTheme:"Theme",thAuto:"Auto",thLight:"Light",thDark:"Dark",sDir:"Save folder",sDirBtn:"Choose folder",ok:"OK",
+ dirNone:"Not chosen — saves to Downloads",dirNo:"Not supported in this browser — saves to Downloads",dirNow:"Now: ",
+ loading:"Loading…",rendering:"Rendering page…",
+ pwd:"Enter the password for this PDF:",pwdBad:"Wrong password. Try again:",
+ eFmt:"The browser cannot open this image format",eBig:"The image is too large",eOpen:"Could not open file: ",eRender:"Could not render page: ",
+ eBlob:"Could not create image (size may be too large)",ePerm:"Folder permission was not granted",eFolderDl:"Could not save to folder, downloading instead: ",eSave:"Save failed: ",
+ tSaved:"Saved: ",tDir:"Save folder: ",eNoDir:"Folder selection is not supported in this browser (use Chrome/Edge). Crops go to Downloads.",eDirPick:"Could not choose folder: ",
+ tEmptyG:"Nothing saved in this group yet",tNewG:"New group started: ",
+ where_dl:"Download",where_dir:"Folder: ",dlAgain:"Download again",rmT:"Remove from list (file is not deleted)"
+}};
+function t(k){return (T[S.lang]&&T[S.lang][k])||T.bn[k]||k}
+function applyLang(){
+  document.documentElement.lang=S.lang;
+  document.title="CutFit - "+(S.lang==="en"?"Crop Tool":"ক্রপ টুল");
+  document.querySelectorAll("[data-i18n]").forEach(e=>{e.innerHTML=t(e.getAttribute("data-i18n"))});
+  document.querySelectorAll("[data-i18n-title]").forEach(e=>{e.title=t(e.getAttribute("data-i18n-title"))});
+  $("sLang").value=S.lang;
+  if(typeof updDir==="function"){updDir();updateNav();renderList();updNext();updInfo();
+    if(!busyOn)$("busy").textContent=""}
+}
 
 /* ---------- theme ---------- */
 const mq=window.matchMedia?matchMedia("(prefers-color-scheme: dark)"):null;
 function applyTheme(){
-  const t=S.theme==="auto"?(mq&&mq.matches?"dark":"light"):S.theme;
-  document.documentElement.setAttribute("data-theme",t);
+  const th=S.theme==="auto"?(mq&&mq.matches?"dark":"light"):S.theme;
+  document.documentElement.setAttribute("data-theme",th);
 }
 if(mq&&mq.addEventListener)mq.addEventListener("change",applyTheme);
 applyTheme();
 
 /* ---------- toast ---------- */
 let tt;
-function toast(m,err){const t=$("toast");t.textContent=m;t.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>t.className="",err?4500:2200)}
+function toast(m,err){const el=$("toast");el.textContent=m;el.className="on"+(err?" err":"");clearTimeout(tt);tt=setTimeout(()=>el.className="",err?4500:2200)}
 
 /* ---------- state ---------- */
-const st={kind:null,name:"",pdf:null,page:1,pages:1,zoom:1,fit:true,sel:null,n:0,crops:[],dir:null,token:0};
+const st={kind:null,name:"",pdf:null,page:1,pages:1,zoom:1,fit:true,sel:null,crops:[],dir:null,token:0};
 const cv=$("cv"),ctx=cv.getContext("2d"),stage=$("stage"),scrollEl=$("scroll"),selEl=$("sel");
 const pv=$("pv"),pvctx=pv.getContext("2d");
 
-function busy(on,txt){const b=$("busy");b.style.display=on?"block":"none";if(txt)b.textContent=txt}
+let busyOn=false;
+function busy(on,txt){busyOn=on;const b=$("busy");b.style.display=on?"block":"none";if(txt)b.textContent=txt}
+
+/* ---------- serial numbering (daily reset) ---------- */
+function pad(n,l){return String(n).padStart(l,"0")}
+function today(){const d=new Date();return d.getFullYear()+"-"+pad(d.getMonth()+1,2)+"-"+pad(d.getDate(),2)}
+let memSerial=null;
+function serial(){
+  let r=null;
+  try{r=JSON.parse(localStorage.getItem("cutfit.serial"))}catch(e){}
+  if(!r)r=memSerial;
+  if(!r||r.d!==today()||!(r.g>=1)){r={d:today(),g:1,s:0}}
+  if(!(r.s>=0))r.s=0;
+  return r;
+}
+function putSerial(r){memSerial=r;try{localStorage.setItem("cutfit.serial",JSON.stringify(r))}catch(e){}}
+function serialName(r,seq){return (S.prefix||"")+pad(r.g,2)+pad(seq,2)}
+function extNow(){return (FM[S.fmt]||FM.jpg)[1]}
+function updNext(){
+  const r=serial();
+  $("nextChip").innerHTML=t("next")+"<b>"+serialName(r,r.s+1).replace(/</g,"&lt;")+"."+extNow()+"</b>";
+}
+function newGroup(){
+  const r=serial();
+  if(r.s===0){toast(t("tEmptyG"));return}
+  r.g++;r.s=0;putSerial(r);updNext();
+  toast(t("tNewG")+pad(r.g,2));
+}
+$("bNew").onclick=newGroup;
+setInterval(updNext,30000);
 
 /* ---------- pdf.js loader (embedded, offline) ---------- */
 let pdfjs=null;
@@ -203,52 +315,50 @@ async function loadPdfLib(){
 
 /* ---------- file loading ---------- */
 function isPdf(f){return f.type==="application/pdf"||/\.pdf$/i.test(f.name)}
-function baseName(n){return (n||"image").replace(/\.[^.]+$/,"").replace(/[\\\/:*?"<>|#&'%]+/g,"_").trim()||"file"}
 
 async function openFile(f){
   if(!f)return;
-  busy(true,"লোড হচ্ছে…");
+  busy(true,t("loading"));
   try{
     clearSel();
     if(isPdf(f)){
       const lib=await loadPdfLib();
       const data=new Uint8Array(await f.arrayBuffer());
-      let doc;
       const task=lib.getDocument({data,isEvalSupported:false,enableXfa:false});
       task.onPassword=(cb,reason)=>{
-        const p=prompt(reason===2?"ভুল পাসওয়ার্ড। আবার দিন:":"এই PDF এর পাসওয়ার্ড দিন:");
+        const p=prompt(reason===2?t("pwdBad"):t("pwd"));
         if(p===null){task.destroy();return}
         cb(p);
       };
-      doc=await task.promise;
+      const doc=await task.promise;
       if(st.pdf){try{st.pdf.destroy()}catch(e){}}
-      Object.assign(st,{kind:"pdf",pdf:doc,page:1,pages:doc.numPages,name:baseName(f.name),n:0,fit:true});
+      Object.assign(st,{kind:"pdf",pdf:doc,page:1,pages:doc.numPages,fit:true});
       await renderPdfPage();
     }else{
       const url=URL.createObjectURL(f);
       const img=new Image();
-      await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error("এই ছবির ফরম্যাট ব্রাউজার খুলতে পারছে না"));img.src=url});
+      await new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error(t("eFmt")));img.src=url});
       if(st.pdf){try{st.pdf.destroy()}catch(e){}}
       const w=img.naturalWidth,h=img.naturalHeight;
-      if(w*h>200e6)throw new Error("ছবিটি অনেক বড়");
+      if(w*h>200e6)throw new Error(t("eBig"));
       cv.width=w;cv.height=h;
       ctx.fillStyle="#fff";ctx.fillRect(0,0,w,h);ctx.drawImage(img,0,0);
       URL.revokeObjectURL(url);
-      Object.assign(st,{kind:"img",pdf:null,page:1,pages:1,name:baseName(f.name),n:0,fit:true});
+      Object.assign(st,{kind:"img",pdf:null,page:1,pages:1,fit:true});
       showStage();
     }
     $("fileChip").textContent=f.name;
     updateNav();
   }catch(e){
     console.error(e);
-    toast("ফাইল খোলা যায়নি: "+(e&&e.message||e),true);
+    toast(t("eOpen")+(e&&e.message||e),true);
   }finally{busy(false)}
 }
 
 let renderTask=null;
 async function renderPdfPage(){
   const my=++st.token;
-  busy(true,"পেজ রেন্ডার হচ্ছে…");
+  busy(true,t("rendering"));
   try{
     const page=await st.pdf.getPage(st.page);
     let scale=S.dpi/72;
@@ -269,7 +379,7 @@ async function renderPdfPage(){
     showStage();
   }catch(e){
     if(e&&e.name==="RenderingCancelledException")return;
-    console.error(e);toast("পেজ রেন্ডার হয়নি: "+(e&&e.message||e),true);
+    console.error(e);toast(t("eRender")+(e&&e.message||e),true);
   }finally{if(my===st.token)busy(false)}
 }
 
@@ -286,7 +396,7 @@ function updateNav(){
   $("pPrev").disabled=!pdf||st.page<=1;
   $("pNext").disabled=!pdf||st.page>=st.pages;
   $("pGo").disabled=!pdf;$("pGo").max=st.pages;$("pGo").value=st.page;
-  $("pLbl").textContent=pdf?(st.page+" / "+st.pages):(st.kind?"ছবি":"—");
+  $("pLbl").textContent=pdf?(st.page+" / "+st.pages):(st.kind?t("image"):"—");
 }
 async function goPage(p){
   if(st.kind!=="pdf")return;
@@ -379,10 +489,13 @@ function drawSel(){
   $("selinfo").style.top=(s.y*z<24?"auto":"-22px");
   $("selinfo").style.bottom=(s.y*z<24?"-22px":"auto");
 }
+function updInfo(){
+  $("pvInfo").textContent=(st.sel&&pv.style.display==="block")?(pv.width+" × "+pv.height+" px"):"—";
+}
 function clearSel(){
   st.sel=null;drawSel();
   pv.style.display="none";$("pvempty").style.display="block";
-  $("pvInfo").textContent="—";$("bSave").disabled=true;
+  updInfo();$("bSave").disabled=true;
 }
 function cropCanvas(){
   const s=st.sel;if(!s)return null;
@@ -399,23 +512,12 @@ function updatePreview(){
   pv.width=c.width;pv.height=c.height;
   pvctx.drawImage(c,0,0);
   pv.style.display="block";$("pvempty").style.display="none";
-  $("pvInfo").textContent=c.width+" × "+c.height+" px";
+  updInfo();
   $("bSave").disabled=false;
 }
 
 /* ---------- saving ---------- */
 const FM={jpg:["image/jpeg","jpg"],png:["image/png","png"],webp:["image/webp","webp"]};
-function pad(n,l){return String(n).padStart(l,"0")}
-function buildName(ext){
-  const d=new Date();
-  const date=d.getFullYear()+pad(d.getMonth()+1,2)+pad(d.getDate(),2);
-  const time=pad(d.getHours(),2)+pad(d.getMinutes(),2)+pad(d.getSeconds(),2);
-  let p=S.pat||DEF.pat;
-  p=p.replace(/\{name\}/g,st.name||"image").replace(/\{page\}/g,st.page).replace(/\{n\}/g,pad(st.n,3))
-     .replace(/\{date\}/g,date).replace(/\{time\}/g,time);
-  p=p.replace(/[\\\/:*?"<>|]+/g,"_").trim()||"crop";
-  return p+"."+ext;
-}
 function toBlob(c,mime,q){return new Promise(r=>c.toBlob(r,mime,q))}
 async function fileExists(dir,name){
   try{await dir.getFileHandle(name);return true}catch(e){return false}
@@ -434,27 +536,29 @@ async function saveCurrent(){
     const c=cropCanvas();
     const [mime,ext]=FM[S.fmt]||FM.jpg;
     const blob=await toBlob(c,mime,S.q/100);
-    if(!blob)throw new Error("ছবি তৈরি হয়নি (সাইজ অনেক বড় হতে পারে)");
-    st.n++;
-    let name=buildName(ext),where="ডাউনলোড";
+    if(!blob)throw new Error(t("eBlob"));
+    const r=serial();
+    const seq=r.s+1;
+    let name=(serialName(r,seq)).replace(/[\\\/:*?"<>|]+/g,"_")+"."+ext,dirName=null;
     if(st.dir){
       try{
         let perm=await st.dir.queryPermission({mode:"readwrite"});
         if(perm!=="granted")perm=await st.dir.requestPermission({mode:"readwrite"});
-        if(perm!=="granted")throw new Error("ফোল্ডারের অনুমতি পাওয়া যায়নি");
+        if(perm!=="granted")throw new Error(t("ePerm"));
         name=await uniqueName(st.dir,name);
         const fh=await st.dir.getFileHandle(name,{create:true});
         const w=await fh.createWritable();await w.write(blob);await w.close();
-        where="ফোল্ডার: "+st.dir.name;
+        dirName=st.dir.name;
       }catch(e){
         console.error(e);
-        toast("ফোল্ডারে সেভ হয়নি, ডাউনলোড হচ্ছে: "+(e.message||e),true);
-        download(blob,name);where="ডাউনলোড";
+        toast(t("eFolderDl")+(e.message||e),true);
+        download(blob,name);
       }
     }else download(blob,name);
-    addCrop(blob,name,c.width,c.height,where);
-    toast("সেভ হয়েছে: "+name);
-  }catch(e){console.error(e);toast("সেভ ব্যর্থ: "+(e.message||e),true)}
+    r.s=seq;putSerial(r);updNext();
+    addCrop(blob,name,c.width,c.height,dirName);
+    toast(t("tSaved")+name);
+  }catch(e){console.error(e);toast(t("eSave")+(e.message||e),true)}
   finally{saving=false}
 }
 function download(blob,name){
@@ -464,25 +568,26 @@ function download(blob,name){
   setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},4000);
 }
 function fmtSize(b){return b>1048576?(b/1048576).toFixed(2)+" MB":Math.max(1,Math.round(b/1024))+" KB"}
-function addCrop(blob,name,w,h,where){
+function addCrop(blob,name,w,h,dirName){
   const url=URL.createObjectURL(blob);
-  st.crops.unshift({blob,name,w,h,where,url});
+  st.crops.unshift({blob,name,w,h,dirName,url});
   while(st.crops.length>60){const o=st.crops.pop();URL.revokeObjectURL(o.url)}
   renderList();
 }
 function renderList(){
   const L=$("list");L.textContent="";
   $("cnt").textContent=st.crops.length?"("+st.crops.length+")":"";
-  if(!st.crops.length){const d=document.createElement("div");d.className="empty";d.textContent="এখনো কিছু সেভ হয়নি";L.appendChild(d);return}
+  if(!st.crops.length){const d=document.createElement("div");d.className="empty";d.textContent=t("listEmpty");L.appendChild(d);return}
   st.crops.forEach(c=>{
     const it=document.createElement("div");it.className="item";
     const im=document.createElement("img");im.src=c.url;
     const nm=document.createElement("div");nm.className="nm";
     const a=document.createElement("div");a.textContent=c.name;a.title=c.name;
-    const b=document.createElement("div");b.textContent=c.w+"×"+c.h+" · "+fmtSize(c.blob.size)+" · "+c.where;
+    const b=document.createElement("div");
+    b.textContent=c.w+"×"+c.h+" · "+fmtSize(c.blob.size)+" · "+(c.dirName?t("where_dir")+c.dirName:t("where_dl"));
     nm.append(a,b);
-    const dl=document.createElement("button");dl.className="icon";dl.textContent="⬇";dl.title="আবার ডাউনলোড";dl.onclick=()=>download(c.blob,c.name);
-    const rm=document.createElement("button");rm.className="icon";rm.textContent="✕";rm.title="তালিকা থেকে সরান (ফাইল মুছবে না)";
+    const dl=document.createElement("button");dl.className="icon";dl.textContent="⬇";dl.title=t("dlAgain");dl.onclick=()=>download(c.blob,c.name);
+    const rm=document.createElement("button");rm.className="icon";rm.textContent="✕";rm.title=t("rmT");
     rm.onclick=()=>{URL.revokeObjectURL(c.url);st.crops=st.crops.filter(x=>x!==c);renderList()};
     it.append(im,nm,dl,rm);L.appendChild(it);
   });
@@ -492,33 +597,34 @@ $("bSave").onclick=saveCurrent;
 /* ---------- folder ---------- */
 const hasDir=typeof window.showDirectoryPicker==="function";
 async function pickDir(){
-  if(!hasDir){toast("এই ব্রাউজারে ফোল্ডার বাছাই চলে না (Chrome/Edge লাগবে)। ক্রপ ডাউনলোড ফোল্ডারে যাবে।",true);return}
+  if(!hasDir){toast(t("eNoDir"),true);return}
   try{
     st.dir=await window.showDirectoryPicker({mode:"readwrite"});
-    updDir();toast("সেভ ফোল্ডার: "+st.dir.name);
-  }catch(e){if(e&&e.name!=="AbortError"){console.error(e);toast("ফোল্ডার বাছা যায়নি: "+e.message,true)}}
+    updDir();toast(t("tDir")+st.dir.name);
+  }catch(e){if(e&&e.name!=="AbortError"){console.error(e);toast(t("eDirPick")+e.message,true)}}
 }
 function updDir(){
-  $("dirChip").textContent="ফোল্ডার: "+(st.dir?st.dir.name:"ডাউনলোড");
-  $("sDirNote").textContent=hasDir?(st.dir?("এখন: "+st.dir.name):"বাছা হয়নি, ডাউনলোড ফোল্ডারে যাবে"):"এই ব্রাউজারে সম্ভব নয়, ডাউনলোড ফোল্ডারে যাবে";
+  $("dirChip").textContent=t("dirLbl")+(st.dir?st.dir.name:t("dirDl"));
+  $("sDirNote").textContent=hasDir?(st.dir?(t("dirNow")+st.dir.name):t("dirNone")):t("dirNo");
 }
-$("bDir").onclick=pickDir;$("sDirBtn").onclick=pickDir;updDir();
+$("bDir").onclick=pickDir;$("sDirBtn").onclick=pickDir;
 
 /* ---------- settings ---------- */
 function loadSetUI(){
   $("sFmt").value=S.fmt;$("sQ").value=S.q;$("sQv").textContent=S.q;
   $("sAuto").checked=S.auto;$("sDpi").value=S.dpi;$("sWhite").checked=S.white;
-  $("sPat").value=S.pat;$("sTheme").value=S.theme;
+  $("sPre").value=S.prefix;$("sTheme").value=S.theme;$("sLang").value=S.lang;
   $("sQ").disabled=S.fmt==="png";
 }
 $("bSet").onclick=()=>{loadSetUI();updDir();$("dlg").showModal()};
 $("sClose").onclick=()=>$("dlg").close();
-$("sFmt").onchange=e=>{S.fmt=e.target.value;$("sQ").disabled=S.fmt==="png";saveS();if(st.sel)updatePreview()};
+$("sFmt").onchange=e=>{S.fmt=e.target.value;$("sQ").disabled=S.fmt==="png";saveS();updNext();if(st.sel)updatePreview()};
 $("sQ").oninput=e=>{S.q=+e.target.value;$("sQv").textContent=S.q;saveS()};
 $("sAuto").onchange=e=>{S.auto=e.target.checked;saveS()};
 $("sWhite").onchange=e=>{S.white=e.target.checked;saveS();if(st.sel)updatePreview()};
-$("sPat").onchange=e=>{S.pat=e.target.value||DEF.pat;saveS()};
+$("sPre").oninput=e=>{S.prefix=e.target.value.replace(/[\\\/:*?"<>|]+/g,"_");saveS();updNext()};
 $("sTheme").onchange=e=>{S.theme=e.target.value;saveS();applyTheme()};
+$("sLang").onchange=e=>{S.lang=e.target.value;saveS();applyLang()};
 $("sDpi").onchange=e=>{
   S.dpi=Math.max(72,Math.min(600,+e.target.value||200));e.target.value=S.dpi;saveS();
   if(st.kind==="pdf")renderPdfPage();
@@ -527,6 +633,7 @@ $("bTheme").onclick=()=>{
   const cur=document.documentElement.getAttribute("data-theme");
   S.theme=cur==="dark"?"light":"dark";saveS();applyTheme();
 };
+$("bLang").onclick=()=>{S.lang=S.lang==="bn"?"en":"bn";saveS();applyLang()};
 
 /* ---------- input: open / drop / paste / keys ---------- */
 $("bOpen").onclick=()=>$("fileIn").click();
@@ -555,12 +662,14 @@ window.addEventListener("keydown",e=>{
     case "-":zoomBy(1/1.25);break;
     case "f":case "F":fitPage();break;
     case "1":st.fit=false;applyZoom(1);break;
+    case "n":case "N":newGroup();break;
     case "Enter":if(st.sel&&!S.auto)saveCurrent();break;
     case "Escape":clearSel();break;
   }
 });
 window.addEventListener("keyup",e=>{if(e.code==="Space"){spaceDown=false;stage.style.cursor="crosshair"}});
-window.addEventListener("beforeunload",e=>{});
+
+applyLang();
 })();
 </script>
 </body>
